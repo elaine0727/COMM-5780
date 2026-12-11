@@ -27,25 +27,26 @@ async function compressPhoto(blob) {
 }
 
 async function exportPublishedContent() {
+  await photoSaveQueue;
+  for (const [id, blobs] of unsavedPhotos) {
+    await savePhotos(id, blobs);
+    if (unsavedPhotos.get(id) === blobs) unsavedPhotos.delete(id);
+  }
   const content = {};
 
   for (const item of entries) {
-    const db = await openPhotoDB();
-    const photos = await new Promise((resolve, reject) => {
-      const request = db.transaction("photos").objectStore("photos").get(item.id);
-      request.onsuccess = () => resolve(request.result || []);
-      request.onerror = () => reject(request.error);
-    });
-    db.close();
+    const photos = await loadPhotos(item.id);
 
     content[item.id] = {
-      title: localStorage.getItem("title-" + item.id) || item.title,
-      text: localStorage.getItem("note-" + item.id) || item.description,
+      category: item.category,
+      title: getText(item, "title-", item.title),
+      text: getText(item, "note-", item.description),
       photos: await Promise.all(photos.map(compressPhoto))
     };
   }
 
-  const source = "window.publishedContent = " + JSON.stringify(content, null, 2) + ";";
+  const source = "window.publishedContent = " + JSON.stringify(content, null, 2) + ";\n" +
+    "window.publishedDeletedEntries = " + JSON.stringify([...deletedEntryIds]) + ";\n";
   const link = document.createElement("a");
   link.href = URL.createObjectURL(new Blob([source], { type: "text/javascript" }));
   link.download = "content.js";
@@ -56,6 +57,7 @@ async function exportPublishedContent() {
 
 document.getElementById("exportSite").onclick = (event) => {
   const button = event.currentTarget;
+  button.disabled = true;
   button.textContent = "EXPORTING...";
   exportPublishedContent()
     .then((size) => {
@@ -63,5 +65,5 @@ document.getElementById("exportSite").onclick = (event) => {
       button.textContent = size > 25000000 ? "STILL TOO LARGE: " + mb + " MB" : "CONTENT.JS DOWNLOADED: " + mb + " MB";
     })
     .catch(() => { button.textContent = "EXPORT FAILED — TRY AGAIN"; })
-    .finally(() => setTimeout(() => { button.textContent = "↓ EXPORT CONTENT FOR GITHUB"; }, 2000));
+    .finally(() => { button.disabled = false; setTimeout(() => { button.textContent = "↓ EXPORT CONTENT FOR GITHUB"; }, 2000); });
 };

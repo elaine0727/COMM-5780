@@ -69,6 +69,25 @@ button { cursor: pointer; }
   border-radius: 50%; background: transparent; transform: translate(-50%, -50%);
 }
 .orbit-point.selected { border: 2px solid var(--pink); }
+.orbit-point.show-click-hint::before {
+  content: "";
+  position: absolute;
+  inset: -12px;
+  border: 2px dashed white;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.orbit-point.show-click-hint::after {
+  content: "Please click";
+  position: absolute;
+  left: calc(100% + 18px);
+  top: 50%;
+  transform: translateY(-50%);
+  color: white;
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+}
 .enter-menu {
   position: absolute; left: 4%; bottom: 24px; padding: 9px 14px; border: 1px solid var(--pink);
   background: var(--panel); color: var(--pink); font-size: 9px; letter-spacing: 1.5px;
@@ -104,7 +123,16 @@ button { cursor: pointer; }
     linear-gradient(90deg, rgba(239,107,169,0.09) 1px, transparent 1px);
   background-size: 72px 72px;
 }
-.section-heading { margin-bottom: 24px; }
+.section-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-bottom: 24px; }
+.add-entry {
+  padding: 10px 14px;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+.add-entry:hover, .add-entry:focus-visible { background: var(--pink); color: var(--ink); }
 .section-heading h2 { margin: 0; font: 400 clamp(38px, 5vw, 60px)/1 var(--serif); letter-spacing: -2px; }
 .entry-list { display: grid; gap: 10px; }
 .assignments .entry-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }

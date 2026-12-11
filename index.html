@@ -51,13 +51,14 @@
   </main>
 
   <div class="editor-background" id="editorBackground">
-    <div class="editor-box" role="dialog" aria-modal="true" aria-labelledby="editorTitle">
-      <button class="editor-close" id="closeEditor" type="button">×</button>
+    <div class="editor-box" role="dialog" aria-modal="true" aria-label="Edit entry">
+      <button class="editor-close" id="closeEditor" type="button" aria-label="Close editor">×</button>
       <p class="editor-category" id="editorCategory"></p>
-      <input id="editorTitle" type="text" aria-label="Entry title">
-      <textarea id="editorText" aria-label="Entry text"></textarea>
+      <input id="editorTitle" type="text" aria-label="Entry title" placeholder="Entry title">
+      <textarea id="editorText" aria-label="Entry text" placeholder="Write your entry here"></textarea>
       <div class="editor-actions">
         <button class="add-photo" id="addPhoto" type="button">+ ADD PHOTOS</button>
+        <button id="deleteEntry" type="button">DELETE ENTRY</button>
         <button id="doneButton" type="button">DONE</button>
       </div>
       <div class="photo-list" id="photoList"></div>
